@@ -867,6 +867,57 @@ customize:
         name: "heat[ to {temperature}]" # replace with local translation for 'heat' and 'to' if desired
 ```
 
+<u>Example 2: Water Heater / Geyser with High Temperature Support</u>
+
+Many water heaters and geysers support temperatures higher than the standard climate range (e.g., 60°C, 75°C, or even 80°C). 
+The scheduler card now supports these higher temperatures by:
+1. Automatically reading the `min_temp` and `max_temp` attributes from your entity (if available)
+2. Using sensible fallback values that support water heaters (up to 80°C / 176°F)
+3. Allowing custom configuration via the `customize` section
+
+If your water heater's attributes are not being detected correctly, or you need specific temperature ranges, you can customize them:
+
+```yaml
+customize:
+  water_heater.my_geyser:
+    name: "Geyser"
+    icon: "mdi:water-boiler"
+    actions:
+      - service: set_temperature
+        variables:
+          temperature:
+            min: 30
+            max: 75  # Custom maximum temperature for your device
+            step: 1
+            unit: '°C'
+        icon: 'mdi:thermometer'
+        name: "set temperature[ to {temperature}]"
+```
+
+For climate entities that need higher temperatures:
+
+```yaml
+customize:
+  climate.floor_heating:
+    actions:
+      - service: set_temperature
+        service_data:
+          hvac_mode: heat
+        variables:
+          temperature:
+            min: 20
+            max: 60  # Higher max for floor heating systems
+            step: 0.5
+            unit: '°C'
+        icon: 'mdi:fire'
+        name: "heat[ to {temperature}]"
+```
+
+**Note**: The card will prioritize temperature limits in this order:
+1. Custom values you define in the `customize` section
+2. Entity's `min_temp`/`max_temp` attributes (if available) 
+3. Default fallback values (7-80°C for Celsius, 45-176°F for Fahrenheit)
+
 
 ---
 

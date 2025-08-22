@@ -19,10 +19,48 @@ const temperatureVariable = (stateObj: HassEntity | undefined, hass: HomeAssista
   const tempUnit = hass.config.unit_system.temperature;
   const isFahrenHeit = tempUnit.includes('F');
 
+  // Use more sensible defaults that work for both climate and water_heater entities
+  // Climate entities typically need 7-35°C (45-95°F)
+  // Water heaters typically need higher temperatures: 7-80°C (45-176°F)
+  // The actual min/max from entity attributes will override these defaults
+  const defaultMin = isFahrenHeit ? 45 : 7;
+  const defaultMax = isFahrenHeit ? 176 : 80; // Increased to support water heaters
+  const defaultStep = isFahrenHeit ? 1 : 0.5;
+
   return levelVariable({
-    min: numericAttribute(stateObj, 'min_temp', isFahrenHeit ? 45 : 7),
-    max: numericAttribute(stateObj, 'max_temp', isFahrenHeit ? 95 : 35),
-    step: numericAttribute(stateObj, 'target_temp_step', isFahrenHeit ? 1 : 0.1),
+    min: numericAttribute(stateObj, 'min_temp', defaultMin),
+    max: numericAttribute(stateObj, 'max_temp', defaultMax),
+    step: numericAttribute(stateObj, 'target_temp_step', defaultStep),
+    unit: tempUnit,
+  });
+};
+
+// Specialized temperature variable function for water heaters
+// Some water heaters may use different attribute names or have higher temperature ranges
+const waterHeaterTemperatureVariable = (stateObj: HassEntity | undefined, hass: HomeAssistant) => {
+  const tempUnit = hass.config.unit_system.temperature;
+  const isFahrenHeit = tempUnit.includes('F');
+
+  // Water heaters typically support higher temperatures
+  // Default ranges: 30-80°C (86-176°F) for most water heaters
+  const defaultMin = isFahrenHeit ? 86 : 30;
+  const defaultMax = isFahrenHeit ? 176 : 80;
+  const defaultStep = isFahrenHeit ? 1 : 1;
+
+  // Try multiple possible attribute names for min/max temperature
+  // Some integrations might use different naming conventions
+  const minTemp = numericAttribute(stateObj, 'min_temp', numericAttribute(stateObj, 'min_temperature', defaultMin));
+  const maxTemp = numericAttribute(stateObj, 'max_temp', numericAttribute(stateObj, 'max_temperature', defaultMax));
+  const tempStep = numericAttribute(
+    stateObj,
+    'target_temp_step',
+    numericAttribute(stateObj, 'temperature_step', defaultStep)
+  );
+
+  return levelVariable({
+    min: minTemp,
+    max: maxTemp,
+    step: tempStep,
     unit: tempUnit,
   });
 };
@@ -317,7 +355,7 @@ export const actionList: Record<string, Record<string, ActionItem>> = {
     },
     dock: {
       supported_feature: 4,
-    }
+    },
   },
   light: {
     turn_on: {
@@ -409,7 +447,7 @@ export const actionList: Record<string, Record<string, ActionItem>> = {
     set_temperature: {
       variables: {
         temperature: {
-          template: temperatureVariable,
+          template: waterHeaterTemperatureVariable,
         },
       },
     },

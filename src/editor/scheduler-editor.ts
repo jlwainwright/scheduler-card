@@ -95,17 +95,15 @@ export class SchedulerEditorDialog extends LitElement {
           ></ha-icon-button>
           <span slot="title" @click=${this._enlarge}>
             ${this.editItem
-        ? this.schedule?.name
-          ? this.schedule?.name
-          : localize('ui.panel.common.default_name', getLocale(this.hass), '{id}', this.editItem)
-        : localize('ui.panel.common.new_schedule', getLocale(this.hass))}
+              ? this.schedule?.name
+                ? this.schedule?.name
+                : localize('ui.panel.common.default_name', getLocale(this.hass), '{id}', this.editItem)
+              : localize('ui.panel.common.new_schedule', getLocale(this.hass))}
           </span>
         </ha-dialog-header>
-        <sl-tab-group
-          @sl-tab-show=${this._handleTabChanged}
-        >
+        <sl-tab-group @sl-tab-show=${this._handleTabChanged}>
           ${this._tabs.map(
-          tab => html`
+            tab => html`
               <sl-tab
                 slot="nav"
                 ?disabled=${tab != ETabOptions.Entity && !this.schedule}
@@ -115,10 +113,10 @@ export class SchedulerEditorDialog extends LitElement {
                 ${tabLabel(tab)}
               </sl-tab>
             `
-        )}
+          )}
         </sl-tab-group>
         ${this._currTab == ETabOptions.Entity
-        ? html`
+          ? html`
               <scheduler-editor-entity
                 .hass=${this.hass}
                 .config=${this._params.config}
@@ -133,7 +131,7 @@ export class SchedulerEditorDialog extends LitElement {
               >
               </scheduler-editor-entity>
             `
-        : this._currTab == ETabOptions.Time
+          : this._currTab == ETabOptions.Time
           ? html`
               <scheduler-editor-time
                 .hass=${this.hass}
@@ -151,7 +149,7 @@ export class SchedulerEditorDialog extends LitElement {
               </scheduler-editor-time>
             `
           : this._currTab == ETabOptions.Options
-            ? html`
+          ? html`
               <scheduler-editor-options
                 .hass=${this.hass}
                 .config=${this._config}
@@ -163,7 +161,7 @@ export class SchedulerEditorDialog extends LitElement {
               >
               </scheduler-editor-options>
             `
-            : ''}
+          : ''}
       </ha-dialog>
     `;
   }

@@ -45,8 +45,8 @@ export function showErrorDialog(
     title: hass.localize('state_badge.default.error'),
     description: error,
     primaryButtonLabel: hass.localize('ui.common.ok'),
-    confirm: () => { },
-    cancel: () => { },
+    confirm: () => {},
+    cancel: () => {},
   };
   showDialog(
     target,
